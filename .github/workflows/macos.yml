@@ -5,10 +5,10 @@ on:
     paths: ['Sources/**', 'Sounds/**', 'Languages/**', 'build.sh', '.github/workflows/macos.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,17 @@ jobs:
         with:
           name: macos
           path: build/Cat-Cursor.zip
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.4-yangyang"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/Cat-Cursor.zip --clobber
+          else
+            gh release create "$TAG" build/Cat-Cursor.zip \
+              --target "${{ github.ref_name }}" \
+              --title "Cat Cursor 1.4 — YangYang" \
+              --notes "Universal macOS build (Apple Silicon & Intel, macOS 14+) featuring **YangYang** and the new **Mitted points** coat pattern." \
+              --prerelease
+          fi
