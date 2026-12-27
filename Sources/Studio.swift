@@ -252,7 +252,7 @@ struct StyleEditor: View {
                 if s.animal != .bunny && s.animal != .bear { slider(L("edit.fluff"), .fluff, \.fluff, 0.8...3) }
             case 3:
                 tiles(L("edit.wearing"), Accessory.allCases, s.accessory, \.label, { $0.accessory = $1 }) { $0.accessory = $1 }
-                if s.accessory != .none || s.pattern.rawValue >= 6 { color(L("edit.itsColour"), \.accessoryColor) }
+                if s.accessory != .none || s.pattern == .suit || s.pattern == .hood { color(L("edit.itsColour"), \.accessoryColor) }
                 Tiles(label: L("edit.power"), look: model.look, tint: .hex(s.accent), items: Power.allCases.map { p in .init(id: "\(p)", label: p.label, symbol: Self.powers[p], on: p == s.power, pick: { model.edit { $0.power = p } }) })
                 if s.power != .none { color(L("edit.powerColour"), \.accent) }
             default:

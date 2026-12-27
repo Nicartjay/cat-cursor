@@ -181,7 +181,7 @@ sealed class Rig
         o.u.line = new V4(Line(fur.x), Line(fur.y), Line(fur.z), 1);
         o.u.p1 = new V4((int)s.pattern, 3.4f * s.outlineWidth, (int)eyes, pose.eyeOpen);
         o.u.p2 = new V4(pose.mouth, spinner, s.nose ? 1 : 0, s.eyeSize);
-        o.u.p3 = new V4(0.17f * shadow, s.pupilSize, (int)s.animal, 0);
+        o.u.p3 = new V4(0.17f * shadow, s.pupilSize, (int)s.animal, s.accessory == Accessory.collar && s.pattern == Pattern.mitted ? 1 : 0);
         o.u.view.z = o.prims.Count; o.u.view.w = time;
         o.head = new V2(hc.x, hc.y); o.earTop = new V2(hc.x, max(Flat(H(-4, 13, 38)).y, Flat(H(-4, -13, 38)).y));
         o.paw = Flat(V3.Mix(pose.fl, pose.fr, clamp01((pose.fr.x - pose.fl.x) / 12 + 0.5f)) + new V3(5, 0, -4));

@@ -6,7 +6,7 @@ using System.Reflection;
 
 // Member names match the Mac app's styles.json, so styles can be shared between the two.
 enum Animal { cat, fox, bunny, bear, dog, picture }
-enum Pattern { solid, tabby, tuxedo, patches, points, spots }
+enum Pattern { solid = 0, tabby = 1, tuxedo = 2, patches = 3, points = 4, spots = 5, mitted = 8 }
 enum Accessory { none, collar, bow, santa }
 
 /// Everything that makes one character look different from another. Colours are "RRGGBB".
@@ -27,8 +27,9 @@ sealed class Style
     public float chub = 1, head = 1, ears = 1, tail = 1, fluff = 1;
     public string word = "MEOW!", emoji = "\U0001F438", imageFile = null;
 
+    public static readonly Pattern[] Patterns = (Pattern[])Enum.GetValues(typeof(Pattern));
     public static string[] AnimalLabels => Enum.GetNames(typeof(Animal)).Select(n => Lang.L("animal." + n)).ToArray();
-    public static string[] PatternLabels => Enum.GetNames(typeof(Pattern)).Select(n => Lang.L("pattern." + n)).ToArray();
+    public static string[] PatternLabels => Patterns.Select(p => Lang.L("pattern." + p)).ToArray();
     public static string[] AccessoryLabels => Enum.GetNames(typeof(Accessory)).Select(n => Lang.L("wear." + n)).ToArray();
     public static string Word(Animal a) => new[] { "MEOW!", "YIP!", "SQUEAK!", "ROAR!", "WOOF!", "HEY!" }[(int)a];
 
@@ -45,6 +46,7 @@ sealed class Style
         new Style { id = "puppy", name = "Puppy", animal = Animal.dog, pattern = Pattern.patches, fur = "FFF4E2", fur2 = "A86A3D", eye = "2A1B12", pupil = "1B110B", pupilSize = 0.9f, outline = "CDB79C", inner = "A86A3D", nose = true, accessory = Accessory.collar, accessoryColor = "3E8EDE", word = "WOOF!" },
         new Style { id = "santa", name = "Santa Paws", accessory = Accessory.santa },
         new Style { id = "frog", name = "Emoji", animal = Animal.picture, word = "RIBBIT!" },
+        new Style { id = "yangyang", name = "YangYang", pattern = Pattern.mitted, fur = "DFD3C0", fur2 = "33241C", eye = "75BAE9", pupil = "141D26", pupilSize = 0.64f, outline = "D8CEC0", inner = "564035", accessory = Accessory.collar, accessoryColor = "C92A30", chub = 1.06f, fluff = 1.45f },
     };
     /// What people read. A style is saved with its English words, and words somebody typed are never translated.
     public string Title { get { var b = Builtins.FirstOrDefault(x => x.id == id); return b != null && b.name == name ? Lang.L("style." + id) : name; } }
@@ -87,7 +89,7 @@ sealed class Style
     public static Style Surprise()
     {
         var s = new Style { name = Pick(Lang.L("surprise.names").Split(',', '，', '、').Select(x => x.Trim()).Where(x => x != "").DefaultIfEmpty("Biscuit").ToArray()), animal = Pick(Animal.cat, Animal.cat, Animal.cat, Animal.fox, Animal.bunny, Animal.bear, Animal.dog) };
-        s.word = Word(s.animal); s.pattern = (Pattern)R.Next(6);
+        s.word = Word(s.animal); s.pattern = Pick(Patterns);
         double h = In(0, 1); bool dark = R.Next(2) == 0;
         s.fur = Hsb(h, In(0.15, 0.7), dark ? In(0.1, 0.35) : In(0.75, 1));
         s.fur2 = Hsb(h + In(-0.08, 0.08), In(0.2, 0.7), dark ? In(0.6, 1) : In(0.3, 0.6));

@@ -56,7 +56,7 @@ float4 shade(float2 at) {
     float f = dot(hv, vF), l = dot(hv, vL), uu = dot(hv, vU);
     bool isHead = part == 2 || part == 12;
 
-    float3 col = u.fur.rgb; float m = 0;
+    float3 col = u.fur.rgb; float m = 0, wht = 0;
     if (part <= 9 || part == 12) {
         if (pat == 1) {
             float wv = .04 * sin(dorsal * 5);
@@ -95,9 +95,32 @@ float4 shade(float2 at) {
             m = r > .3 ? 1 - smoothstep(.2, .28, length(o - (r - .5) * .3)) : 0;
             if (part == 2 && f > .3 && uu < .25) m = 0;
             if (part == 7) m = 0;
+        } else if (pat == 8) {                                                  // mitted points
+            if (part == 0) {
+                float back = lerp(.44, .66, smoothstep(-.35, .45, dorsal));
+                m = back * lerp(1.0, .28, smoothstep(.28, 1.0, T));
+                wht = smoothstep(-.02, .26, -dorsal) * smoothstep(.42, .78, T);
+            }
+            if (part == 1) {
+                m = smoothstep(-.1, .7, dorsal) * lerp(.26, .06, T);
+                wht = smoothstep(-.05, .22, -dorsal);
+            }
+            if (part == 3 || part == 5) m = lerp(.52, .82, T * 2);
+            if (part == 4 || part == 6) {
+                m = lerp(.78, 1.0, smoothstep(.45, .82, T));
+                wht = part == 6 ? smoothstep(.78, .84, T) : smoothstep(.88, .93, T);
+            }
+            if (part == 7) wht = 1;
+            if (part == 8 || part == 9) m = 1;
+            if (part == 2 && hh > 0) {
+                m = 1 - smoothstep(.46, .90, length(float2(l * .90, uu + .16)) + (1 - smoothstep(-.32, .18, f)) * .95);
+                if (f > 0) wht = 1 - smoothstep(.075, .12, length(float2((abs(l) - .115) * .85, (uu + .42) * 1.32)));
+            }
+            if (part == 12) m = 1;
         }
         col = lerp(col, u.fur2.rgb, clamp(m, 0.0, 1.0));
-        if (u.p3.z == 1 && part == 7) col = u.inner.rgb;                       // fox socks
+        if (pat == 8) col = lerp(col, float3(.97, .96, .94), clamp(wht, 0.0, 1.0));
+        if (u.p3.z == 1 && part == 7 && pat != 8) col = u.inner.rgb;            // fox socks
         if (u.p3.z == 3 && part == 12) col = u.fur2.rgb;                       // bear muzzle
         if (part == 8 && u.p3.z != 4) {                                        // inside of the ear
             float d = w.info.w > 0 ? dEar : dEar2, low = u.p3.z == 3 ? 1.0 : smoothstep(.12, .5, T);
